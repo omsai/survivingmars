@@ -1,0 +1,96 @@
+% Model the resource constraints for the Founding Fathers challenge in
+% the Surviving Mars video game.
+%
+% The best recorded time of beating this challenge is 6 days, so we
+% want to at least manage that time or do better.  In the interest of
+% finding the time bottlenecks, we are not interested in colony
+% longterm viability, maintenance, or planetary resource production;
+% most buildings don't need to be maintained for 6-7 sols.  A separate
+% model will tackle the scheduling problem of ordering transport using
+% rockets and supply pods to minimize the construction time, and
+% mature versions of that scheduling model may even combine this
+% resource constraint model.  Therefore the job of this model is
+% simply to decide what buildings and resources need to be transported
+% to maximize dome comfort.  A likely problem will be the weight
+% constraint of transporting concrete and may require planetary mining
+% of concrete: either mining all concrete or a partial amount.
+%
+% Our first objective is to determine the feasibility of importing as many
+% pre-fabricated buildings and resources from Earth as possible within
+% the cargo constraints of the 3 rockets and the starting budget of $8
+% billion; the 4th rocket needs to be set aside for transporting
+% the 12 passengers instead of cargo.
+%
+% To create the first minimum viable product we will further ignore
+% the packing problem of fitting the cargo into 3 rockets and, as soon
+% as we have a working model, we will add the packing problem
+% constraint.
+%
+% We may need to consider spending any leftover money on additional
+% drones, maybe capped at 20, because dome related construction time
+% often takes a long time.
+%
+% It might also be worth spending money on outsourcing research for
+% farms to improve dome comfort and create jobs.  Maybe also rush to
+% get hanging gardens?
+%
+% Costs and weights of shipping items from Earth:
+%
+% | shipped item          |  $m | tons |
+% |-----------------------+-----+------|
+% | concrete              |  30 |    5 |
+% | metals                |  50 |    5 |
+% | food                  |  20 |    2 |
+% | polymers              |  70 |    2 |
+% | machine parts         |  90 |    2 |
+% | electronics           | 100 |    2 |
+% | drone hub             | 150 |    5 |
+% | moisture vaporator    | 200 |    5 |
+% | fuel refinery         | 200 |    5 |
+% | stirling generator    | 400 |    2 |
+% | machine parts factory | 400 |   10 |
+% | polymer factory       | 300 |   10 |
+% | electronics factory   | 600 |   10 |
+% | rc commander          | 300 |   10 |
+% | rc explorer           | 400 |   10 |
+% | rc transport          | 200 |   10 |
+% | drone                 |  30 |    1 |
+% | orbital probe         | 100 |    1 |
+%
+% Planetary building one-time costs and unavoidable daily upkeep:
+%
+% | building   | cncrt | mtls | plymrs | pwr |  o2 | h2o | tiles     |
+% |------------+-------+------+--------+-----+-----+-----+-----------|
+% | micro dome |    40 |   30 |        |   5 | 0.5 | 0.5 | 3x10, 1x3 |
+% | basic dome |    80 |   20 |     10 |  15 | 1.0 | 1.0 | 6x10      |
+%
+% In-dome building one-time costs:
+%
+% | building        | cmfrt | cncrt | mtls | pwr | staff | h2o | tiles |
+% |-----------------+-------+-------+------+-----+-------+-----+-------|
+% | living quarters |       |     6 |      |   1 |    14 |     |    10 |
+% | infirmary       |    40 |    10 |      |   2 |     4 |     |     3 |
+% | grocer (fs)     |    50 |     5 |      |     |     2 |     |     3 |
+% | diner (dfo)     |    60 |     6 |    5 |   2 |     4 |     |     3 |
+% | spacebar (dro)  |    60 |    10 |    5 |   2 |     2 |     |    10 |
+% | hanging g (dro) |   100 |    ?? |   ?? |  ?? |    ?? |   2 |     0 |
+%
+% Satisfy interests:
+%
+% | type      | ideal workplace      | interest | no interest |
+% |-----------+----------------------+----------+-------------|
+% | none      | non-specialized work | -        | -           |
+% | botanist  | farms                | luxury   | social      |
+% | engineer  | factories            | dining   | social      |
+% | geologist | extractors           | drinking | relaxation  |
+% | medic     | infirmary            | luxury   | relaxation  |
+% | scientist | research lab         | gaming   | shopping    |
+%
+% In-game simulation tips:
+%
+% Choose an 6:6 or 5:7 male-female colonists otherwise much of this
+% effort would be wasted!  Also try to get comfort and birth related
+% perks: sexy, religious, hippie, party animal, fit; see
+% https://survivingmars.fandom.com/wiki/Colonists ... Also save each
+% game attempt: for example it would be interesting to document the
+% colonist random generation "rolls".
