@@ -17,9 +17,9 @@
 %
 % Our first objective is to determine the feasibility of importing as many
 % pre-fabricated buildings and resources from Earth as possible within
-% the cargo constraints of the 3 rockets and the starting budget of $8
-% billion; the 4th rocket needs to be set aside for transporting
-% the 12 passengers instead of cargo.
+% the cargo constraints of the 3 rockets and disposable cargo resupply
+% pods, and the starting budget of $8 billion; the 4th rocket needs to
+% be set aside for transporting the 12 passengers instead of cargo.
 %
 % To create the first minimum viable product we will further ignore
 % the packing problem of fitting the cargo into 3 rockets and, as soon
