@@ -98,3 +98,132 @@
 % Aim to land rockets all at once and next to eachother.  The rocket
 % with the drones should be the last to land so that dust from
 % subsequent rockets does not create any forced maintenance.
+
+%%%%%%%%
+% Data %
+%%%%%%%%
+
+% Initial values.
+float: funding = 8000;
+float: shipping_weight_max = 210;
+
+% Our goal is to setup buildings, not to ship resources.
+enum RESOURCES = {concrete, metals, food, polymers, machine_parts};
+array[RESOURCES] of string: resource_names =
+["concrete", "metals", "food", "polymers", "machine_parts"];
+array[RESOURCES] of float: resource_shipping_costs = [30, 50, 20, 70, 90];
+array[RESOURCES] of float: resource_shipping_weights = [5, 5, 2, 2, 2];
+
+% Vehicles and buildings we're targeting to setup on Mars.
+enum ITEMS = {drone, moisture_vaporator, stirling_generator, micro_dome};
+array[ITEMS] of string: item_names =
+["drone", "moisture_vaporator", "stirling_generator", "micro_dome"];
+% FIXME: Currently, the remaining data below haven't been structured
+% in an elegant way to choose between goods imported from Earth or
+% locally manufactured on Mars, and so they both are merged together
+% in the list below with the first 3 items forceably being shipped
+% from Earth and the remaining items being constructed on Mars.  The
+% limitation seems to be that MiniZinc allows few if any operations on
+% enumerations which would allow subsetting or combining enumerations
+% to index the arrays as we would like.  The data must be restructured
+% appropriately to allow import or manufacture of goods before moving
+% on to tackling the shipment packing problem.
+array[ITEMS] of float: item_shipping_costs = [30, 200, 400, 0];
+array[ITEMS] of float: item_shipping_weights = [1, 5, 2, 0];
+array[ITEMS, RESOURCES] of float: construction =
+[|  0,  0, 0, 0, 0
+ |  0,  0, 0, 0, 0
+ |  0,  0, 0, 0, 0
+ | 40, 30, 0, 0, 0 |];
+array[ITEMS] of float: power = [0, 0, 20, -5];
+
+%%%%%%%%%%%%%
+% Variables %
+%%%%%%%%%%%%%
+var 0..funding: cost;
+% As with the limitation in the data above, the weight variable below
+% similarly does not allow one to choose between manufacturing locally
+% on Mars or importing from Earth: at the minute, items that can be
+% imported from Earth are always assumed to be imported from Earth.
+var 0..shipping_weight_max: weight;
+var 0..max(power): power_surplus;
+array[RESOURCES] of var float: resources;
+array[ITEMS] of var int: items;
+
+%%%%%%%%%%%%%%%
+% Constraints %
+%%%%%%%%%%%%%%%
+
+% Boundaries.
+constraint forall(i in RESOURCES)(resources[i] >= 0);
+constraint forall(i in RESOURCES)(resources[i] <= shipping_weight_max);
+constraint forall(i in ITEMS)(items[i] >= 0);
+constraint forall(i in ITEMS)(items[i] <= shipping_weight_max);
+
+% Fixed variables.
+constraint items[micro_dome] = 1;
+constraint items[drone] = 6;
+constraint items[moisture_vaporator] = 1;
+
+% Shipping weight.
+constraint weight =
+sum([items[i] * item_shipping_weights[i] | i in ITEMS] ++
+    [resources[r] * resource_shipping_weights[r] | r in RESOURCES]);
+
+% Shipping import and local construction costs.
+constraint cost =
+sum([items[i] * item_shipping_costs[i] | i in ITEMS] ++
+    [resources[r] * resource_shipping_costs[r] | r in RESOURCES] ++
+    [items[i] * construction[i, r] | i in ITEMS, r in RESOURCES]);
+
+% Power consumption.
+constraint power_surplus = sum([items[i] * power[i] | i in ITEMS]);
+
+% Construction constraints.
+%
+% It turns out trying to construct a dome using rockets only without
+% supply pods is possible within the rocket shipping weight
+% constraints, and therefore either supply pods are also needed or
+% some of the resources need to be manufactured locally.  Local
+% manufacturing must account for the time to gather concrete and
+% metals.
+% constraint forall(r in RESOURCES)(resources[r] =
+% 				  sum([items[i] * construction[i, r]
+% 				       | i in ITEMS]));
+
+% In-dome building constraints.
+
+%%%%%%%%%%%%%%%%%%%%%%
+% Objective function %
+%%%%%%%%%%%%%%%%%%%%%%
+
+solve minimize sum(items) + sum(resources) + weight + cost + power_surplus;
+
+%%%%%%%%%%
+% Output %
+%%%%%%%%%%
+
+output
+["Total Cost:     ",
+ show_float(4, 0, cost), " / ",
+ show_float(4, 0, funding), "\n"] ++
+["Power surplus: ",
+ show_float(4, 0, sum([items[i] * power[i] | i in ITEMS])), "\n"] ++
+["Shipped weight: ",
+ show_float(4, 0, weight), " / ",
+ show_float(3, 0, shipping_weight_max), "\n"] ++
+["Shipped weights broken down by resource:\n"] ++
+[join(" ", [show_float(3, 0, resources[i]), "x",
+	    show_float(2, 0, resource_shipping_weights[i]), "tons for",
+	    resource_names[i]]) ++ "\n"
+ | i in RESOURCES] ++
+["Shipped weights broken down by item:\n"] ++
+[join(" ", [show_float(3, 0, items[i]), "x",
+	    show_float(2, 0, item_shipping_weights[i]), "tons for",
+	    item_names[i]]) ++ "\n"
+ | i in ITEMS[1..3]] ++
+["Locally constructed items:\n"] ++
+[join(" ", [show_float(3, 0, items[i]),
+	    item_names[i]]) ++ "\n"
+ | i in ITEMS[4..4]]
+;
