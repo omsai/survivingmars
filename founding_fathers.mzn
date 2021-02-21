@@ -229,7 +229,7 @@ output
 	    show_float(2, 0, item_shipping_weights[i]), "tons for",
 	    item_names[i]]) ++ "\n"
  | i in ITEMS[1..3]] ++
-["Locally constructed n_items:\n"] ++
+["Locally constructed items:\n"] ++
 [join(" ", [show_float(3, 0, n_items[i]),
 	    item_names[i]]) ++ "\n"
  | i in ITEMS[4..4]]
