@@ -12,8 +12,8 @@
 % resource constraint model.  Therefore the job of this model is
 % simply to decide what buildings and resources need to be transported
 % to maximize dome comfort.  A likely problem will be the weight
-% constraint of transporting concrete and may require planetary mining
-% of concrete: either mining all concrete or a partial amount.
+% constraint of transporting concrete and metals may require planetary
+% mining of either all or a partial amount.
 %
 % Our first objective is to determine the feasibility of importing as many
 % pre-fabricated buildings and resources from Earth as possible within
