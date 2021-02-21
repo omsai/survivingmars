@@ -199,7 +199,7 @@ constraint forall(r in RESOURCES)(n_resources[r] =
 % Objective function %
 %%%%%%%%%%%%%%%%%%%%%%
 
-solve minimize sum(n_items) + sum(n_resources) + weight + cost + power_surplus;
+solve minimize cost;
 
 %%%%%%%%%%
 % Output %
