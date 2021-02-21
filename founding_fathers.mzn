@@ -64,6 +64,10 @@
 % | micro dome |    40 |   30 |        |   5 | 0.5 | 0.5 | 3x10, 1x3 |
 % | basic dome |    80 |   20 |     10 |  15 | 1.0 | 1.0 | 6x10      |
 %
+% | building | cncrt | mtls | plymrs | pwr |
+% |----------+-------+------+--------+-----|
+% | moxie    |       |    5 |        |   2 |
+%
 % In-dome building one-time costs:
 %
 % | building        | cmfrt | cncrt | mtls | pwr | staff | h2o | tiles |
@@ -111,16 +115,17 @@ float: capacity_pod = 10;
 float: cost_pod = 100;
 
 % Our goal is to setup buildings, not to ship resources.
-enum RESOURCES = {concrete, metals, food, polymers, machine_parts};
+enum RESOURCES = {concrete, metals, polymers, machine_parts};
 array[RESOURCES] of string: resource_names =
-["concrete", "metals", "food", "polymers", "machine_parts"];
-array[RESOURCES] of float: resource_shipping_costs = [30, 50, 20, 70, 90];
-array[RESOURCES] of float: resource_shipping_weights = [5, 5, 2, 2, 2];
+["concrete", "metals", "polymers", "machine_parts"];
+array[RESOURCES] of float: resource_shipping_costs = [30, 50, 70, 90];
+array[RESOURCES] of float: resource_shipping_weights = [5, 5, 2, 2];
 
 % Vehicles and buildings we're targeting to setup on Mars.
-enum ITEMS = {drone, moisture_vaporator, stirling_generator, micro_dome};
+enum ITEMS = {
+drone, moisture_vaporator, stirling_generator, micro_dome, moxie};
 array[ITEMS] of string: item_names =
-["drone", "moisture_vaporator", "stirling_generator", "micro_dome"];
+["drone", "moisture_vaporator", "stirling_generator", "micro_dome", "moxie"];
 % FIXME: Currently, the remaining data below haven't been structured
 % in an elegant way to choose between goods imported from Earth or
 % locally manufactured on Mars, and so they both are merged together
@@ -133,14 +138,16 @@ array[ITEMS] of string: item_names =
 % on to tackling the shipment packing problem.  Supply pods are
 % expensive and resources like concrete and metal may need to be
 % gathered locally.  Local resources must account for gather time.
-array[ITEMS] of float: item_shipping_costs = [30, 200, 400, 0];
-array[ITEMS] of float: item_shipping_weights = [1, 5, 2, 0];
+array[ITEMS] of float: item_shipping_costs = [30, 200, 400, 0, 0];
+array[ITEMS] of float: item_shipping_weights = [1, 5, 2, 0, 0];
 array[ITEMS, RESOURCES] of float: construction =
-[|  0,  0, 0, 0, 0
- |  0,  0, 0, 0, 0
- |  0,  0, 0, 0, 0
- | 40, 30, 0, 0, 0 |];
-array[ITEMS] of float: power = [0, 0, 20, -5];
+[|  0,  0, 0, 0
+ |  0,  0, 0, 0
+ |  0,  0, 0, 0
+ | 40, 30, 0, 0
+ |  0,  5, 0, 0
+ |];
+array[ITEMS] of float: power = [0, 0, 20, -5, -2];
 
 %%%%%%%%%%%%%
 % Variables %
@@ -161,6 +168,7 @@ array[ITEMS] of var 0..infinity: n_items;
 constraint n_items[micro_dome] = 1;
 constraint n_items[drone] = 6;
 constraint n_items[moisture_vaporator] = 1;
+constraint n_items[moxie] = 1;
 
 % Shipping weight for cargo.
 constraint weight =
@@ -227,5 +235,5 @@ output
 ["Locally constructed items:\n"] ++
 [join(" ", [show_float(3, 0, n_items[i]),
 	    item_names[i]]) ++ "\n"
- | i in ITEMS[4..4]]
+ | i in ITEMS[4..card(ITEMS)]]
 ;
