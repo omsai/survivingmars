@@ -27,8 +27,8 @@
 % constraint.
 %
 % We may need to consider spending any leftover money on additional
-% drones, maybe capped at 20, because dome related construction time
-% often takes a long time.
+% drones, maybe capped at 20, because dome related construction often
+% takes a long time.
 %
 % It might also be worth spending money on outsourcing research for
 % farms to improve dome comfort and create jobs.  Maybe also rush to
