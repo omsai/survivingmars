@@ -122,10 +122,12 @@ array[RESOURCES] of float: resource_shipping_costs = [30, 50, 70, 90];
 array[RESOURCES] of float: resource_shipping_weights = [5, 5, 2, 2];
 
 % Vehicles and buildings we're targeting to setup on Mars.
-enum ITEMS = {
-drone, moisture_vaporator, stirling_generator, micro_dome, moxie};
+enum ITEMS =
+{drone, moisture_vaporator, stirling_generator, micro_dome, moxie,
+ living_quarters, infirmary, diner, spacebar};
 array[ITEMS] of string: item_names =
-["drone", "moisture_vaporator", "stirling_generator", "micro_dome", "moxie"];
+["drone", "moisture_vaporator", "stirling_generator", "micro_dome", "moxie",
+ "living quarters", "infirmary", "diner", "spacebar"];
 % FIXME: Currently, the remaining data below haven't been structured
 % in an elegant way to choose between goods imported from Earth or
 % locally manufactured on Mars, and so they both are merged together
@@ -138,21 +140,25 @@ array[ITEMS] of string: item_names =
 % on to tackling the shipment packing problem.  Supply pods are
 % expensive and resources like concrete and metal may need to be
 % gathered locally.  Local resources must account for gather time.
-array[ITEMS] of float: item_shipping_costs = [30, 200, 400, 0, 0];
-array[ITEMS] of float: item_shipping_weights = [1, 5, 2, 0, 0];
+array[ITEMS] of float: item_shipping_costs = [30, 200, 400, 0, 0, 0, 0, 0, 0];
+array[ITEMS] of float: item_shipping_weights = [1, 5, 2, 0, 0, 0, 0, 0, 0];
 array[ITEMS, RESOURCES] of float: construction =
 [|  0,  0, 0, 0
  |  0,  0, 0, 0
  |  0,  0, 0, 0
  | 40, 30, 0, 0
  |  0,  5, 0, 0
+ |  6,  0, 0, 0
+ | 10,  0, 0, 0
+ |  6,  5, 0, 0
+ | 10,  5, 0, 0
  |];
-array[ITEMS] of float: power = [0, 0, 20, -5, -2];
+array[ITEMS] of float: power = [0, 0, 20, -5, -2, -1, -2, -2, -2];
 
 %%%%%%%%%%%%%
 % Variables %
 %%%%%%%%%%%%%
-var 0.0..funding: cost;
+var 0.0..infinity: cost;
 var 0.0..infinity: weight;
 var 0.0..max(power): power_surplus;
 var 0..infinity: n_pods;
@@ -165,10 +171,17 @@ array[ITEMS] of var 0..infinity: n_items;
 %%%%%%%%%%%%%%%
 
 % Fixed variables.
+%
+% Out-dome buildings
 constraint n_items[micro_dome] = 1;
 constraint n_items[drone] = 6;
 constraint n_items[moisture_vaporator] = 1;
 constraint n_items[moxie] = 1;
+% In-dome buildings
+constraint n_items[living_quarters] = 1;
+constraint n_items[infirmary] = 1;
+constraint n_items[diner] = 1;
+constraint n_items[spacebar] = 1;
 
 % Shipping weight for cargo.
 constraint weight =
@@ -195,8 +208,6 @@ constraint power_surplus = sum([n_items[i] * power[i] | i in ITEMS]);
 constraint forall(r in RESOURCES)(n_resources[r] =
 				  sum([n_items[i] * construction[i, r]
 				       | i in ITEMS]));
-
-% In-dome building constraints.
 
 %%%%%%%%%%%%%%%%%%%%%%
 % Objective function %
