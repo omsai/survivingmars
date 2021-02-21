@@ -130,7 +130,9 @@ array[ITEMS] of string: item_names =
 % enumerations which would allow subsetting or combining enumerations
 % to index the arrays as we would like.  The data must be restructured
 % appropriately to allow import or manufacture of goods before moving
-% on to tackling the shipment packing problem.
+% on to tackling the shipment packing problem.  Supply pods are
+% expensive and resources like concrete and metal may need to be
+% gathered locally.  Local resources must account for gather time.
 array[ITEMS] of float: item_shipping_costs = [30, 200, 400, 0];
 array[ITEMS] of float: item_shipping_weights = [1, 5, 2, 0];
 array[ITEMS, RESOURCES] of float: construction =
@@ -182,13 +184,6 @@ sum([n_items[i] * item_shipping_costs[i] | i in ITEMS] ++
 constraint power_surplus = sum([n_items[i] * power[i] | i in ITEMS]);
 
 % Construction constraints.
-%
-% It turns out trying to construct a dome using rockets only without
-% supply pods is possible within the rocket shipping weight
-% constraints, and therefore either supply pods are also needed or
-% some of the resources need to be manufactured locally.  Local
-% manufacturing must account for the time to gather concrete and
-% metals.
 constraint forall(r in RESOURCES)(n_resources[r] =
 				  sum([n_items[i] * construction[i, r]
 				       | i in ITEMS]));
