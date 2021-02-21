@@ -204,7 +204,7 @@ solve minimize sum(items) + sum(resources) + weight + cost + power_surplus;
 %%%%%%%%%%
 
 output
-["Total Cost:     ",
+["Total cost:     ",
  show_float(4, 0, cost), " / ",
  show_float(4, 0, funding), "\n"] ++
 ["Power surplus: ",
