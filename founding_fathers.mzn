@@ -5,15 +5,16 @@
 % want to at least manage that time or do better.  In the interest of
 % finding the time bottlenecks, we are not interested in colony
 % longterm viability, maintenance, or planetary resource production;
-% most buildings don't need to be maintained for 6-7 sols.  A separate
-% model will tackle the scheduling problem of ordering transport using
-% rockets and supply pods to minimize the construction time, and
-% mature versions of that scheduling model may even combine this
-% resource constraint model.  Therefore the job of this model is
-% simply to decide what buildings and resources need to be transported
-% to maximize dome comfort.  A likely problem will be the weight
-% constraint of transporting concrete and metals may require planetary
-% mining of either all or a partial amount.
+% most buildings don't need to be maintained for 6-7 sols.  This model
+% must additionally tackle the scheduling problem of ordering
+% transport using rockets and supply pods to minimize the construction
+% time, and compare those prefab transport times to local resource
+% gathering and building construction.  Therefore the job of this
+% model is simply to decide what buildings and resources need to be
+% transported to maximize dome comfort and minimize time and cost.  A
+% likely strong constraint will be the weight constraint of
+% transporting concrete and metals may require planetary mining of
+% either all or a partial amount.
 %
 % Our first objective is to determine the feasibility of importing as many
 % pre-fabricated buildings and resources from Earth as possible within
@@ -89,6 +90,12 @@
 % | geologist | extractors           | drinking | relaxation  |
 % | medic     | infirmary            | luxury   | relaxation  |
 % | scientist | research lab         | gaming   | shopping    |
+%
+% To minimize time, one needs to know typical mining and construction
+% times which are not available on the wikis, and hopefully are
+% available in the mod documentation bundled with the game
+% installation and here:
+% https://github.com/HaemimontGames/SurvivingMars
 %
 % In-game simulation tips:
 %
