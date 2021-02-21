@@ -17,7 +17,7 @@
 %
 % Our first objective is to determine the feasibility of importing as many
 % pre-fabricated buildings and resources from Earth as possible within
-% the cargo constraints of the 3 rockets and disposable cargo resupply
+% the cargo constraints of the 3 rockets and disposable cargo supply
 % pods, and the starting budget of $8 billion; the 4th rocket needs to
 % be set aside for transporting the 12 passengers instead of cargo.
 %
@@ -105,7 +105,10 @@
 
 % Initial values.
 float: funding = 8000;
-float: shipping_weight_max = 210;
+float: capacity_rocket = 70;
+float: n_rockets = 3;
+float: capacity_pod = 10;
+float: cost_pod = 100;
 
 % Our goal is to setup buildings, not to ship resources.
 enum RESOURCES = {concrete, metals, food, polymers, machine_parts};
@@ -140,44 +143,43 @@ array[ITEMS] of float: power = [0, 0, 20, -5];
 %%%%%%%%%%%%%
 % Variables %
 %%%%%%%%%%%%%
-var 0..funding: cost;
-% As with the limitation in the data above, the weight variable below
-% similarly does not allow one to choose between manufacturing locally
-% on Mars or importing from Earth: at the minute, items that can be
-% imported from Earth are always assumed to be imported from Earth.
-var 0..shipping_weight_max: weight;
-var 0..max(power): power_surplus;
-array[RESOURCES] of var float: resources;
-array[ITEMS] of var int: items;
+var 0.0..funding: cost;
+var 0.0..infinity: weight;
+var 0.0..max(power): power_surplus;
+var 0..infinity: n_pods;
+var 0..infinity: weight_capacity;
+array[RESOURCES] of var 0.0..infinity: n_resources;
+array[ITEMS] of var 0..infinity: n_items;
 
 %%%%%%%%%%%%%%%
 % Constraints %
 %%%%%%%%%%%%%%%
 
-% Boundaries.
-constraint forall(i in RESOURCES)(resources[i] >= 0);
-constraint forall(i in RESOURCES)(resources[i] <= shipping_weight_max);
-constraint forall(i in ITEMS)(items[i] >= 0);
-constraint forall(i in ITEMS)(items[i] <= shipping_weight_max);
-
 % Fixed variables.
-constraint items[micro_dome] = 1;
-constraint items[drone] = 6;
-constraint items[moisture_vaporator] = 1;
+constraint n_items[micro_dome] = 1;
+constraint n_items[drone] = 6;
+constraint n_items[moisture_vaporator] = 1;
 
-% Shipping weight.
+% Shipping weight for cargo.
 constraint weight =
-sum([items[i] * item_shipping_weights[i] | i in ITEMS] ++
-    [resources[r] * resource_shipping_weights[r] | r in RESOURCES]);
+sum([n_items[i] * item_shipping_weights[i] | i in ITEMS] ++
+    [n_resources[r] * resource_shipping_weights[r] | r in RESOURCES]);
+
+% Shipping weight additional capacity using supply pods.
+constraint weight_capacity =
+n_rockets * capacity_rocket +
+n_pods * capacity_pod;
+constraint weight_capacity >= weight;
 
 % Shipping import and local construction costs.
 constraint cost =
-sum([items[i] * item_shipping_costs[i] | i in ITEMS] ++
-    [resources[r] * resource_shipping_costs[r] | r in RESOURCES] ++
-    [items[i] * construction[i, r] | i in ITEMS, r in RESOURCES]);
+sum([n_items[i] * item_shipping_costs[i] | i in ITEMS] ++
+    [n_resources[r] * resource_shipping_costs[r] | r in RESOURCES] ++
+    [n_pods * cost_pod] ++
+    [n_items[i] * construction[i, r] | i in ITEMS, r in RESOURCES]);
 
 % Power consumption.
-constraint power_surplus = sum([items[i] * power[i] | i in ITEMS]);
+constraint power_surplus = sum([n_items[i] * power[i] | i in ITEMS]);
 
 % Construction constraints.
 %
@@ -187,9 +189,9 @@ constraint power_surplus = sum([items[i] * power[i] | i in ITEMS]);
 % some of the resources need to be manufactured locally.  Local
 % manufacturing must account for the time to gather concrete and
 % metals.
-% constraint forall(r in RESOURCES)(resources[r] =
-% 				  sum([items[i] * construction[i, r]
-% 				       | i in ITEMS]));
+constraint forall(r in RESOURCES)(n_resources[r] =
+				  sum([n_items[i] * construction[i, r]
+				       | i in ITEMS]));
 
 % In-dome building constraints.
 
@@ -197,7 +199,7 @@ constraint power_surplus = sum([items[i] * power[i] | i in ITEMS]);
 % Objective function %
 %%%%%%%%%%%%%%%%%%%%%%
 
-solve minimize sum(items) + sum(resources) + weight + cost + power_surplus;
+solve minimize sum(n_items) + sum(n_resources) + weight + cost + power_surplus;
 
 %%%%%%%%%%
 % Output %
@@ -208,22 +210,27 @@ output
  show_float(4, 0, cost), " / ",
  show_float(4, 0, funding), "\n"] ++
 ["Power surplus: ",
- show_float(4, 0, sum([items[i] * power[i] | i in ITEMS])), "\n"] ++
+ show_float(4, 0, sum([n_items[i] * power[i] | i in ITEMS])), "\n"] ++
 ["Shipped weight: ",
  show_float(4, 0, weight), " / ",
- show_float(3, 0, shipping_weight_max), "\n"] ++
+ show_float(3, 0, weight_capacity), "\n"] ++
+["Shipped weight capacity broken down by vehicle:\n"] ++
+[show_float(2, 0, n_rockets), " x ",
+ show_float(2, 0, capacity_rocket), " tons for rockets\n"] ++
+[show_float(2, 0, n_pods), " x ",
+ show_float(2, 0, capacity_pod), " tons for supply pods\n"] ++
 ["Shipped weights broken down by resource:\n"] ++
-[join(" ", [show_float(3, 0, resources[i]), "x",
+[join(" ", [show_float(3, 0, n_resources[i]), "x",
 	    show_float(2, 0, resource_shipping_weights[i]), "tons for",
 	    resource_names[i]]) ++ "\n"
  | i in RESOURCES] ++
 ["Shipped weights broken down by item:\n"] ++
-[join(" ", [show_float(3, 0, items[i]), "x",
+[join(" ", [show_float(3, 0, n_items[i]), "x",
 	    show_float(2, 0, item_shipping_weights[i]), "tons for",
 	    item_names[i]]) ++ "\n"
  | i in ITEMS[1..3]] ++
-["Locally constructed items:\n"] ++
-[join(" ", [show_float(3, 0, items[i]),
+["Locally constructed n_items:\n"] ++
+[join(" ", [show_float(3, 0, n_items[i]),
 	    item_names[i]]) ++ "\n"
  | i in ITEMS[4..4]]
 ;
