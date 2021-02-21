@@ -158,6 +158,8 @@ array[ITEMS] of float: power = [0, 0, 20, -5, -2, -1, -2, -2, -2];
 %%%%%%%%%%%%%
 % Variables %
 %%%%%%%%%%%%%
+% FIXME: Constrain maximum cost to funding once local production has
+% been modelled.
 var 0.0..infinity: cost;
 var 0.0..infinity: weight;
 var 0.0..max(power): power_surplus;
