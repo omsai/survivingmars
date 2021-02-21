@@ -94,3 +94,7 @@
 % https://survivingmars.fandom.com/wiki/Colonists ... Also save each
 % game attempt: for example it would be interesting to document the
 % colonist random generation "rolls".
+%
+% Aim to land rockets all at once and next to eachother.  The rocket
+% with the drones should be the last to land so that dust from
+% subsequent rockets does not create any forced maintenance.
